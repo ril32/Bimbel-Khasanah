@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sistem Manajemen & Omset Bimbel</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- CSS Terpisah -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="text-slate-800 antialiased bg-slate-50">
+
+  <!-- ==================== HALAMAN LOGIN ==================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-600 via-blue-700 to-slate-900 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center">
+      <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-sm">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <h1 id="login-bimbel-name" class="text-2xl font-extrabold text-slate-900">Bimbel Khasanah</h1>
+      <p class="text-slate-500 text-xs sm:text-sm mt-2 mb-6">Manajemen Omset, SPP Murid, Gaji & Absensi Guru, serta Jadwal Mengajar</p>
+
+      <div class="space-y-3.5 text-left">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Bimbel Khasanah</label>
+          <input type="text" id="input-setup-bimbel" value="Bimbel Khasanah" placeholder="Contoh: Bimbel Bintang Pelajar"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm font-medium" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Email Google Admin</label>
+          <input type="email" id="input-google-email" placeholder="nazril321@gmail.com"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nama Pengelola / Admin</label>
+          <input type="text" id="input-google-name" placeholder="Contoh:`nazril"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm" />
+        </div>
+      </div>
+
+      <button onclick="loginWithGoogle()"
+        class="mt-6 w-full flex items-center justify-center gap-3 bg-white border-2 border-slate-200 hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 font-bold py-3 px-4 rounded-xl transition duration-200 shadow-sm text-sm">
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5" />
+        <span>Masuk dengan Akun Google</span>
+      </button>
+
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <button onclick="loginDemo()" class="text-xs text-indigo-600 hover:underline font-semibold">
+          Atau Masuk Cepat dengan Data Contoh (Demo) &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APLIKASI UTAMA ==================== -->
+  <div id="main-app" class="hidden min-h-screen flex flex-col md:flex-row pb-20 md:pb-0">
+    
+    <!-- Header Mobile (Hanya muncul di HP) -->
+    <header class="no-print md:hidden bg-slate-900 text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5 overflow-hidden">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-bold shrink-0">
+          <i class="fa-solid fa-book-open-reader"></i>
+        </div>
+        <div class="overflow-hidden">
+          <h2 id="mobile-bimbel-name" class="font-bold text-sm truncate">Bimbel Khasanah</h2>
+          <button onclick="openEditBimbelModal()" class="text-[11px] text-indigo-400 flex items-center gap-1">
+            <i class="fa-solid fa-pen text-[9px]"></i> Edit Nama
+          </button>
+        </div>
+      </div>
+      <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-rose-400 text-xs font-bold">
+        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+      </button>
+    </header>
+
+    <!-- Sidebar Navigasi Desktop (Tersembunyi di HP) -->
+    <aside class="no-print hidden md:flex w-64 bg-slate-900 text-white flex-col justify-between shrink-0 sticky top-0 h-screen">
+      <div>
+        <div class="p-6 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-lg font-bold shrink-0">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+            <div class="overflow-hidden">
+              <h2 id="sidebar-bimbel-name" class="font-bold text-base truncate">Bimbel Cerdas Mandiri</h2>
+              <button onclick="openEditBimbelModal()" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 mt-0.5">
+                <i class="fa-solid fa-pen text-[10px]"></i> Ubah Nama Bimbel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="p-4 space-y-1.5">
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition">
+            <i class="fa-solid fa-chart-pie w-5 text-center"></i> Dashboard Omset
+          </button>
+          <button onclick="switchTab('murid')" id="nav-murid" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <i class="fa-solid fa-user-graduate w-5 text-center"></i> Pembayaran Murid
+          </button>
+          <button onclick="switchTab('absensi')" id="nav-absensi" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <i class="fa-solid fa-clipboard-user w-5 text-center"></i> Absensi Guru
+          </button>
+          <button onclick="switchTab('guru')" id="nav-guru" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <i class="fa-solid fa-chalkboard-user w-5 text-center"></i> Gaji Guru
+          </button>
+          <button onclick="switchTab('jadwal')" id="nav-jadwal" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition">
+            <i class="fa-solid fa-calendar-days w-5 text-center"></i> Jadwal Mengajar
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-slate-800">
+        <div class="flex items-center gap-3 mb-3">
+          <div id="user-avatar" class="w-9 h-9 rounded-full bg-indigo-500 flex items-center justify-center font-bold text-sm">A</div>
+          <div class="overflow-hidden">
+            <p id="user-display-name" class="text-sm font-semibold truncate">Admin Bimbel</p>
+            <p id="user-display-email" class="text-xs text-slate-400 truncate">admin@gmail.com</p>
+          </div>
+        </div>
+        <button onclick="logout()" class="w-full py-2 px-3 rounded-lg bg-slate-800 hover:bg-rose-600 text-xs font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <!-- Bottom Navigation Mobile (Hanya muncul di HP) -->
+    <nav class="no-print md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 z-40 shadow-lg">
+      <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="mnav-btn flex flex-col items-center text-indigo-600 text-[11px] font-bold">
+        <i class="fa-solid fa-chart-pie text-base mb-0.5"></i> Omset
+      </button>
+      <button onclick="switchTab('murid')" id="mnav-murid" class="mnav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+        <i class="fa-solid fa-user-graduate text-base mb-0.5"></i> Murid
+      </button>
+      <button onclick="switchTab('absensi')" id="mnav-absensi" class="mnav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+        <i class="fa-solid fa-clipboard-user text-base mb-0.5"></i> Absensi
+      </button>
+      <button onclick="switchTab('guru')" id="mnav-guru" class="mnav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+        <i class="fa-solid fa-chalkboard-user text-base mb-0.5"></i> Gaji
+      </button>
+      <button onclick="switchTab('jadwal')" id="mnav-jadwal" class="mnav-btn flex flex-col items-center text-slate-400 text-[11px] font-semibold">
+        <i class="fa-solid fa-calendar-days text-base mb-0.5"></i> Jadwal
+      </button>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 p-4 sm:p-6 md:p-8 overflow-y-auto">
+      
+      <!-- Top Bar Filter Bulan & Tahun -->
+      <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+        <div>
+          <h1 id="page-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Dashboard Omset & Keuangan</h1>
+          <p class="text-xs text-slate-500">Pantau pemasukan SPP, absensi, gaji guru, dan jadwal</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-slate-500">Periode:</span>
+          <select id="filter-bulan" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+          <select id="filter-tahun" onchange="renderAll()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: DASHBOARD OMSET ==================== -->
+      <section id="tab-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-slate-400">Omset Kotor (SPP Lunas)</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></span>
+            </div>
+            <p id="stat-omset-kotor" class="text-xl sm:text-2xl font-extrabold text-emerald-600">Rp 0</p>
+            <p id="stat-murid-lunas" class="text-xs text-slate-500 mt-1">0 dari 0 murid lunas</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-slate-400">Total Gaji Dibayar</span>
+              <span class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-money-bill-transfer"></i></span>
+            </div>
+            <p id="stat-total-gaji" class="text-xl sm:text-2xl font-extrabold text-rose-600">Rp 0</p>
+            <p id="stat-guru-dibayar" class="text-xs text-slate-500 mt-1">0 guru aktif</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-slate-400">Omset Bersih (Profit)</span>
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+            </div>
+            <p id="stat-omset-bersih" class="text-xl sm:text-2xl font-extrabold text-indigo-600">Rp 0</p>
+            <p class="text-xs text-slate-500 mt-1">Pemasukan dikurangi gaji</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase text-slate-400">Tunggakan SPP</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-clock"></i></span>
+            </div>
+            <p id="stat-tunggakan" class="text-xl sm:text-2xl font-extrabold text-amber-600">Rp 0</p>
+            <p id="stat-murid-belum" class="text-xs text-slate-500 mt-1">0 murid belum bayar</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                <i class="fa-solid fa-calendar-day text-indigo-600"></i> Jadwal Hari Ini (<span id="today-day-name"></span>)
+              </h3>
+              <button onclick="switchTab('jadwal')" class="text-xs font-semibold text-indigo-600 hover:underline">Semua</button>
+            </div>
+            <div id="dashboard-today-schedule" class="space-y-3"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+            <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-simple text-emerald-600"></i> Rasio Keuangan Bulan Ini
+            </h3>
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>SPP Terkumpul</span>
+                  <span id="bar-spp-pct">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                  <div id="bar-spp" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                  <span>Beban Gaji Guru terhadap Omset</span>
+                  <span id="bar-gaji-pct">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                  <div id="bar-gaji" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PEMBAYARAN MURID ==================== -->
+      <section id="tab-murid" class="hidden space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Pembayaran SPP Murid</h2>
+              <p class="text-xs text-slate-500">Tap status untuk mengubah Lunas / Belum Bayar</p>
+            </div>
+            <button onclick="openModal('modal-murid')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Tambah Murid
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-400">
+                  <th class="py-3 px-3">Nama Murid</th>
+                  <th class="py-3 px-3">Kelas</th>
+                  <th class="py-3 px-3">SPP / Bulan</th>
+                  <th class="py-3 px-3">Status</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-murid-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ABSENSI GURU ==================== -->
+      <section id="tab-absensi" class="hidden space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Absensi Mengajar Guru</h2>
+              <p class="text-xs text-slate-500">Klik <strong>Hadir Mengajar</strong> untuk mencatat kehadiran & otomatis menambah sesi gaji guru</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-500">Tanggal:</label>
+              <input type="date" id="absensi-tanggal" onchange="renderAbsensi()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-slate-50" />
+            </div>
+          </div>
+
+          <!-- Kartu Absensi Cepat (Ramah HP) -->
+          <div id="absensi-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+
+          <!-- Riwayat Log Absensi Bulan Ini -->
+          <div class="border-t border-slate-100 pt-5">
+            <h3 class="font-bold text-sm text-slate-800 mb-3">Riwayat Kehadiran Guru (Periode Terpilih)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[480px]">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-400">
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Nama Guru</th>
+                    <th class="py-2.5 px-3">Keterangan / Kelas</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Hapus</th>
+                  </tr>
+                </thead>
+                <tbody id="table-absensi-log" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: GAJI GURU ==================== -->
+      <section id="tab-guru" class="hidden space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Data Guru & Perhitungan Gaji</h2>
+              <p class="text-xs text-slate-500">Jumlah sesi otomatis bertambah dari Absensi Guru atau bisa diatur manual</p>
+            </div>
+            <button onclick="openModal('modal-guru')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Tambah Guru
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[650px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-bold uppercase text-slate-400">
+                  <th class="py-3 px-3">Nama Guru</th>
+                  <th class="py-3 px-3">Mapel</th>
+                  <th class="py-3 px-3">Tarif</th>
+                  <th class="py-3 px-3">Sesi Hadir</th>
+                  <th class="py-3 px-3">Total Gaji</th>
+                  <th class="py-3 px-3">Status Gaji</th>
+                  <th class="py-3 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-guru-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: JADWAL MENGAJAR ==================== -->
+      <section id="tab-jadwal" class="hidden space-y-6">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Jadwal Mengajar Harian</h2>
+              <p class="text-xs text-slate-500">Jadwal kelas Senin sampai Minggu</p>
+            </div>
+            <button onclick="openModal('modal-jadwal')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Tambah Jadwal
+            </button>
+          </div>
+
+          <div id="jadwal-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Modal Tambah Murid -->
+  <div id="modal-murid" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-4">Tambah Data Murid</h3>
+      <form onsubmit="saveMurid(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Murid</label>
+          <input type="text" id="murid-nama" required placeholder="Contoh: Rina Marlina" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Kelas / Program Les</label>
+          <input type="text" id="murid-kelas" required placeholder="Contoh: Kelas 6 SD - Matematika" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Biaya SPP per Bulan (Rp)</label>
+          <input type="number" id="murid-spp" required placeholder="250000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-murid')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Guru -->
+  <div id="modal-guru" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-4">Tambah Data Guru</h3>
+      <form onsubmit="saveGuru(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru</label>
+          <input type="text" id="guru-nama" required placeholder="Contoh: Kak Dimas, S.Pd" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+          <input type="text" id="guru-mapel" required placeholder="Contoh: Bahasa Inggris" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Sistem Penggajian</label>
+          <select id="guru-skema" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+            <option value="pertemuan">Per Pertemuan / Sesi</option>
+            <option value="bulanan">Gaji Tetap Bulanan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nominal Tarif / Gaji (Rp)</label>
+          <input type="number" id="guru-tarif" required placeholder="50000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-guru')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Jadwal -->
+  <div id="modal-jadwal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-4">Tambah Jadwal Mengajar</h3>
+      <form onsubmit="saveJadwal(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Hari</label>
+          <select id="jadwal-hari" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Jam Mengajar</label>
+          <input type="text" id="jadwal-jam" required placeholder="Contoh: 15:30 - 17:00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran & Kelas</label>
+          <input type="text" id="jadwal-mapel" required placeholder="Contoh: Matematika - Kelas 5 SD" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Guru Pengajar</label>
+          <input type="text" id="jadwal-guru" required placeholder="Contoh: Kak Dimas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-jadwal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Ubah Nama Bimbel -->
+  <div id="modal-bimbel" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="text-lg font-bold mb-3">Ubah Nama Bimbel</h3>
+      <input type="text" id="edit-bimbel-input" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold mb-4" />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-bimbel')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600">Batal</button>
+        <button onclick="saveBimbelName()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nota Kuitansi SPP -->
+  <div id="modal-nota" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <div id="nota-content" class="border-2 border-dashed border-slate-300 p-5 rounded-xl text-sm space-y-3">
+        <div class="text-center border-b border-slate-200 pb-3">
+          <h4 id="nota-bimbel-name" class="font-extrabold text-lg uppercase text-indigo-700">BIMBEL CERDAS MANDIRI</h4>
+          <p class="text-xs text-slate-500">Bukti Pembayaran SPP Bulanan</p>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Nama Murid:</span>
+          <span id="nota-nama" class="font-bold"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Program / Kelas:</span>
+          <span id="nota-kelas" class="font-semibold"></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Periode Bulan:</span>
+          <span id="nota-periode" class="font-semibold"></span>
+        </div>
+        <div class="flex justify-between border-t border-slate-200 pt-2 text-base">
+          <span class="font-bold">Total Bayar:</span>
+          <span id="nota-nominal" class="font-extrabold text-emerald-600"></span>
+        </div>
+        <div class="text-center pt-2">
+          <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 font-bold text-xs rounded-full">LUNAS</span>
+        </div>
+      </div>
+      <div class="no-print flex justify-end gap-2 mt-4">
+        <button onclick="closeModal('modal-nota')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600">Tutup</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">
+          <i class="fa-solid fa-print mr-1"></i> Cetak Nota
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Terpisah -->
+  <script src="script.js"></script>
+</body>
+</html>
